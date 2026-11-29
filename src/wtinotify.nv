@@ -192,17 +192,6 @@ fn instance_fault(e: Int) -> WtFault
         E_NOSYS | E_NOTSUP => WtUnsupportedFilesystem("inotify")
         _                  => WtBackendFailed("inotify_init1 failed with errno " + str.from_int(e))
 
-// One little-endian 32-bit field of an event record.
-//
-// The four header words are written in the host's byte order, which on
-// every machine this backend builds for is little-endian.
-fn u32_at(b: Bytes, at: Int) -> Int
-    let b0 = bytes.byte_at(b, at) ?? 0
-    let b1 = bytes.byte_at(b, at + 1) ?? 0
-    let b2 = bytes.byte_at(b, at + 2) ?? 0
-    let b3 = bytes.byte_at(b, at + 3) ?? 0
-    b0 + b1 * 256 + b2 * 65536 + b3 * 16777216
-
 // The name a record carries.
 //
 // A name is relative to the watched directory, and it sits in a field
@@ -266,10 +255,10 @@ fn raw_events(buf: Bytes) -> ([WtRawEvent], Bool)
     var at = 0
     let total = bytes.len(buf)
     while at + 16 <= total
-        let wd = u32_at(buf, at)
-        let mask = u32_at(buf, at + 4)
-        let cookie = u32_at(buf, at + 8)
-        let len = u32_at(buf, at + 12)
+        let wd = bytes.load_u32_le(buf, at)
+        let mask = bytes.load_u32_le(buf, at + 4)
+        let cookie = bytes.load_u32_le(buf, at + 8)
+        let len = bytes.load_u32_le(buf, at + 12)
         match raw_of(wd, mask, cookie, name_at(buf, at + 16, len))
             Some(e) =>
                 if e.kind == WtRawOverflow

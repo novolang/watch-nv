@@ -5,6 +5,17 @@ All notable changes to watch-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.1 — 2026-11-29
+
+### Changed
+
+- The four header words of an inotify event record in `wtinotify` are read with `bytes.load_u32_le`; the private `u32_at` is gone. The loop reads a record only when its sixteen header octets are in the buffer, so no answer changed. No signature changed.
+- The toolchain floor is 0.26.3, the release that has these calls.
+
+### Fixed
+
+- The two calls of `walk` in `wtpoll` pass the entry list with the `var` marker, so the package builds with none of the E2050 warnings.
+
 ## 0.1.0 — 2026-11-03
 
 ### Changed

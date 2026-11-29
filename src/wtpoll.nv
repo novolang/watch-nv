@@ -145,7 +145,7 @@ fn walk(p: WtPoller, dir: Str, depth: Int, var entries: [WtStatEntry]) -> Bool [
         if wtfilter.admits(f, child, is_directory)
             entries = list.push(entries, stat_entry(child, is_directory))
         if is_directory
-            if walk(p, child, depth + 1, entries)
+            if walk(p, child, depth + 1, var entries)
                 return true
     false
 
@@ -297,7 +297,7 @@ pub fn scan(p: WtPoller, now_unix: Float) -> Result<WtSnapshot, WtFault> [fs]
     if not fs.is_dir(p.root)
         return Err(WtBackendFailed("the watch root is not a directory"))
     var entries: [WtStatEntry] = []
-    let truncated = walk(p, p.root, 0, entries)
+    let truncated = walk(p, p.root, 0, var entries)
     // Path order is load-bearing for the comparison, and a directory
     // read answers in whatever order the filesystem keeps.
     entries = list.sort_by(entries, e => e.path)
